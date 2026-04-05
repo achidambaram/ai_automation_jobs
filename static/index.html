@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Exposure Index</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="badge">AI-Powered Occupational Analysis</div>
+      <h1>AI Exposure Index</h1>
+      <p class="subtitle">
+        Discover how artificial intelligence is reshaping the workforce.
+        Search any occupation to see its AI exposure score and the abilities driving it.
+      </p>
+
+      <!-- Search -->
+      <div class="search-wrapper">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search an occupation... e.g. Software Developer, Nurse, Accountant"
+            autocomplete="off"
+          />
+          <div class="search-spinner" id="search-spinner"></div>
+        </div>
+        <div class="autocomplete-dropdown" id="autocomplete-dropdown"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Results Section -->
+  <section class="results-section" id="results-section">
+    <div class="container">
+      <!-- Prediction Result Card -->
+      <div class="result-card" id="result-card">
+        <div class="result-header">
+          <div>
+            <h2 id="result-title">—</h2>
+            <span class="soc-badge" id="result-soc">—</span>
+          </div>
+          <div class="match-score" id="match-score"></div>
+        </div>
+
+        <div class="result-body">
+          <!-- Gauge Column -->
+          <div class="gauge-column">
+            <div class="gauge-container">
+              <svg class="gauge-svg" viewBox="0 0 200 120">
+                <defs>
+                  <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#10b981"/>
+                    <stop offset="50%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#ef4444"/>
+                  </linearGradient>
+                </defs>
+                <!-- Background arc -->
+                <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+                <!-- Foreground arc -->
+                <path class="gauge-fill" id="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="url(#gauge-gradient)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+                <!-- Needle -->
+                <line id="gauge-needle" x1="100" y1="110" x2="100" y2="35" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90, 100, 110)"/>
+                <circle cx="100" cy="110" r="5" fill="#f8fafc"/>
+              </svg>
+              <div class="gauge-value" id="gauge-value">—</div>
+              <div class="gauge-label">Predicted AI Exposure</div>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat-card">
+                <div class="stat-value" id="stat-actual">—</div>
+                <div class="stat-label">Actual Exposure</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="stat-weighted">—</div>
+                <div class="stat-label">Weighted Index</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="stat-percentile">—</div>
+                <div class="stat-label">Percentile</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contributors Column -->
+          <div class="contributors-column">
+            <h3>Top Contributing Abilities</h3>
+            <p class="contributors-hint">Abilities that most influence this occupation's AI exposure</p>
+            <div class="contributors-list" id="contributors-list">
+              <div class="empty-state">Search for an occupation to see results</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rankings Section -->
+  <section class="rankings-section" id="rankings-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Occupation Rankings</h2>
+        <p>All 682 occupations ranked by AI exposure — from most to least exposed</p>
+        <div class="ranking-controls">
+          <button class="tab-btn active" data-tab="most">Most Exposed</button>
+          <button class="tab-btn" data-tab="least">Least Exposed</button>
+          <input type="text" class="ranking-filter" id="ranking-filter" placeholder="Filter occupations..." />
+        </div>
+      </div>
+      <div class="rankings-table-wrap">
+        <table class="rankings-table" id="rankings-table">
+          <thead>
+            <tr>
+              <th class="rank-col">#</th>
+              <th>Occupation</th>
+              <th>SOC Code</th>
+              <th>AI Exposure</th>
+              <th>Visualization</th>
+            </tr>
+          </thead>
+          <tbody id="rankings-body"></tbody>
+        </table>
+      </div>
+      <button class="load-more-btn" id="load-more-btn">Load More</button>
+    </div>
+  </section>
+
+  <!-- Metrics Section -->
+  <section class="metrics-section" id="metrics-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Model Performance</h2>
+        <p>Cross-validated metrics across three candidate models</p>
+      </div>
+      <div class="metrics-grid" id="metrics-grid"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Built on <a href="https://www.onetcenter.org/" target="_blank">O*NET</a> occupational data
+        and the <a href="https://github.com/AIOE-Data/AIOE" target="_blank">AIOE</a> research dataset
+        by Felten, Raj &amp; Seamans.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
